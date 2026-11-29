@@ -30,6 +30,11 @@ for(let mask=4095;mask>=0;mask--) {
 export function twist(co) {let x=0;for(let i=0;i<7;i++)x=x*3+co[i];return x;}
 export function flip(eo) {let x=0;for(let i=0;i<11;i++)x=x*2+eo[i];return x;}
 export function slice(ep) {let x=0;for(let i=0;i<12;i++)if(ep[i]>=8)x|=1<<i;return sliceIndex[x];}
+export function sliceOrientation(c) {
+  let flags=0,k=0;
+  for(let i=0;i<12;i++)if(c.ep[i]>=8)flags|=c.eo[i]<<k++;
+  return slice(c.ep)*16+flags;
+}
 function orientationTable(n,base,len,which) {
   const table=new Uint16Array(n*18),v=new Uint8Array(len),w=new Uint8Array(len);
   for(let s=0;s<n;s++) {
@@ -59,7 +64,7 @@ function permutationTable(n,moveIds,which,offset=0) {
 export function pruning(a,b,na,nb,width) {
   const size=na*nb,dist=new Uint8Array(size).fill(255),queue=new Uint32Array(size);
   let read=0,write=1;queue[0]=0;dist[0]=0;
-  while(read<write) {
+  while(read<write && write<size) {
     const s=queue[read++],x=(s/nb)|0,y=s%nb,d=dist[s]+1,ai=x*width,bi=y*width;
     for(let m=0;m<width;m++) {
       const next=a[ai+m]*nb+b[bi+m];
@@ -81,6 +86,19 @@ export function buildTables() {
   const c2=new Uint16Array(40320*10);
   for(let s=0;s<40320;s++)for(let k=0;k<10;k++)c2[s*10+k]=cp[s*18+phase2[k]];
   const e2=permutationTable(8,phase2,'ep'),s2=permutationTable(4,phase2,'ep',8);
-  return {tw,fl,sl,cp,c2,e2,s2,ts:pruning(tw,sl,2187,495,18),fs:pruning(fl,sl,2048,495,18),
+  const so=new Uint16Array(7920*18),flags=new Int8Array(12);
+  for(let s=0;s<7920;s++) {
+    const mask=sliceMasks[(s/16)|0];let k=0;
+    flags.fill(-1);
+    for(let i=0;i<12;i++)if(mask&(1<<i))flags[i]=(s>>k++)&1;
+    for(let m=0;m<18;m++) {
+      let nextMask=0,nextFlags=0,n=0;
+      for(let i=0;i<12;i++)if(flags[moves[m].ep[i]]>=0) {
+        nextMask|=1<<i;nextFlags|=(flags[moves[m].ep[i]]^moves[m].eo[i])<<n++;
+      }
+      so[s*18+m]=sliceIndex[nextMask]*16+nextFlags;
+    }
+  }
+  return {tw,fl,sl,cp,c2,e2,s2,so,tso:pruning(tw,so,2187,7920,18),ts:pruning(tw,sl,2187,495,18),fs:pruning(fl,sl,2048,495,18),
     cs:pruning(c2,s2,40320,24,10),es:pruning(e2,s2,40320,24,10)};
 }

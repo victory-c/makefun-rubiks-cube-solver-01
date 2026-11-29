@@ -80,6 +80,13 @@ export function encode(c) {
 }
 export const moveName = m=>faces[(m/3)|0]+['','2',"'"][m%3];
 export function apply(c,path) {for(const m of path)c=multiply(c,moves[m]);return c;}
+export function inverse(c) {
+  const out=identity();
+  for(let i=0;i<8;i++){out.cp[c.cp[i]]=i;out.co[c.cp[i]]=(3-c.co[i])%3;}
+  for(let i=0;i<12;i++){out.ep[c.ep[i]]=i;out.eo[c.ep[i]]=c.eo[i];}
+  return out;
+}
+export const invertPath = path=>path.slice().reverse().map(m=>3*((m/3)|0)+2-m%3);
 export function isSolved(c) {return encode(c)===solved;}
 // Proper spatial rotations, including a corresponding recolouring of centres.
 export function reframe(text, axes) {
