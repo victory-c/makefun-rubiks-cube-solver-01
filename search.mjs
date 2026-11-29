@@ -30,7 +30,7 @@ export function solve(cube,t,options={}) {
     const c=apply(cube,path.slice(0,depth));
     const cp=rank(c.cp),ep=rank(c.ep,0,8),sp=rank(c.ep,8,4);
     const lower=Math.max(t.cs[cp*24+sp],t.es[ep*24+sp]);
-    const upper=Math.min(18,(best?best.length-1:31)-depth);
+    const upper=Math.min(18,(best?best.length-1:(options.ceiling??31))-depth);
     localNodes=0;
     for(let d=lower;d<=upper;d++) {
       nodes++;localNodes++;
@@ -73,7 +73,7 @@ export function solve(cube,t,options={}) {
   }
   const a=twist(cube.co),b=flip(cube.eo),s=slice(cube.ep),o=sliceOrientation(cube);
   const lower=Math.max(t.tso[a*7920+o],t.fs[b*495+s]);
-  for(let depth=lower;depth<=12;depth++) {
+  for(let depth=lower;depth<=Math.min(12,options.ceiling??31);depth++) {
     if(++nodes>limit)break;
     first(a,b,s,o,depth,-1,0);
     if(stopped||best?.length===0)break;

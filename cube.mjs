@@ -42,6 +42,7 @@ export function identity() {
 export function decode(text) {
   const s=text.trim();
   if (!/^[URFDLB]{54}$/.test(s)) throw Error('Expected 54 URFDLB facelets');
+  for(let f=0;f<6;f++)if(s[9*f+4]!==faces[f]||[...s].filter(x=>x===faces[f]).length!==9)throw Error('Invalid colours or centres');
   const cube=identity();
   for (let i=0;i<8;i++) {
     let o=cs[i].findIndex(j=>s[j]==='U'||s[j]==='D');
@@ -59,6 +60,8 @@ export function decode(text) {
     cube.ep[i]=j;cube.eo[i]=o;
   }
   if (new Set(cube.cp).size!==8||new Set(cube.ep).size!==12) throw Error('Duplicate cubie');
+  const parity=p=>{let v=0;for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)v^=Number(p[i]>p[j]);return v;};
+  if(cube.co.reduce((a,b)=>a+b,0)%3||cube.eo.reduce((a,b)=>a+b,0)%2||parity(cube.cp)!==parity(cube.ep))throw Error('Unreachable cube');
   return cube;
 }
 export function multiply(a,b,out=identity()) {

@@ -3,7 +3,7 @@ import { moves } from './cube.mjs';
 export const phase2 = [0,1,2,4,7,9,10,11,13,16];
 const fact=[1];
 for(let i=1;i<=12;i++)fact[i]=fact[i-1]*i;
-export function rank(p,start=0,n=p.length-start,subtract=0) {
+export function rank(p,start=0,n=p.length-start) {
   let value=0;
   for(let i=0;i<n;i++) {
     let less=0;
@@ -82,9 +82,7 @@ export function buildTables() {
     for(let i=0;i<12;i++)if(sliceMasks[s]&(1<<moves[m].ep[i]))mask|=1<<i;
     sl[s*18+m]=sliceIndex[mask];
   }
-  const cp=permutationTable(8,Array.from({length:18},(_,i)=>i),'cp');
-  const c2=new Uint16Array(40320*10);
-  for(let s=0;s<40320;s++)for(let k=0;k<10;k++)c2[s*10+k]=cp[s*18+phase2[k]];
+  const c2=permutationTable(8,phase2,'cp');
   const e2=permutationTable(8,phase2,'ep'),s2=permutationTable(4,phase2,'ep',8);
   const so=new Uint16Array(7920*18),flags=new Int8Array(12);
   for(let s=0;s<7920;s++) {
@@ -99,6 +97,6 @@ export function buildTables() {
       so[s*18+m]=sliceIndex[nextMask]*16+nextFlags;
     }
   }
-  return {tw,fl,sl,cp,c2,e2,s2,so,tso:pruning(tw,so,2187,7920,18),ts:pruning(tw,sl,2187,495,18),fs:pruning(fl,sl,2048,495,18),
+  return {tw,fl,sl,c2,e2,s2,so,tso:pruning(tw,so,2187,7920,18),fs:pruning(fl,sl,2048,495,18),
     cs:pruning(c2,s2,40320,24,10),es:pruning(e2,s2,40320,24,10)};
 }
